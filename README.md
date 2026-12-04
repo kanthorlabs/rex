@@ -20,7 +20,7 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    rex config reload
    ```
 6. Make sure that `rex keymap` lists the bindings from `init.lua`.
-7. Add this line to `~/.zshrc` to show the git repo, branch, and AWS profile in the pane label:
+7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label:
    ```sh
    source "$HOME/.config/rex/shell/rex.zsh"
    ```
@@ -70,12 +70,12 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 
 | Location | Label |
 | --- | --- |
-| Git repo with an AWS profile | `repo:branch · aws:profile` |
-| Git repo without an AWS profile | `repo:branch` |
+| Git repo with an AWS profile | `repo:branch · email · aws:profile` |
+| Git repo without an AWS profile | `repo:branch · email` |
 | AWS profile only | `aws:profile` |
 | Neither | `shell` |
 
-The AWS profile comes from `AWS_PROFILE`, else from `AWS_DEFAULT_PROFILE`. The hook calls `rex` only when the label changes, and runs it in the background.
+The email is the value of `git config user.email`, the email for the next commit. If it is empty, the label leaves it out. The AWS profile comes from `AWS_PROFILE`, else from `AWS_DEFAULT_PROFILE`. The hook calls `rex` only when the label changes, and runs it in the background.
 
 ## Change the config
 

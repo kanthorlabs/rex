@@ -21,11 +21,10 @@ __rex_report_status() {
   rex block rename "$REX_BLOCK" "$label" >/dev/null 2>&1 &!
 }
 
-__rex_print_hints() {
-  print -P "%F{242}⌥←→ word · ⌘←→ line · ⌘⇧←→ move tab · ⌘1-9 go tab%f"
-  print -P "%F{242}⌃⇧arrows go split · ⌘D split ⇆ · ⌘⇧D split ⇅ · ⌘W close%f"
+__rex_show_hints() {
+  zle -M $'⌥←→ word · ⌘←→ line · ⌘⇧←→ move tab · ⌘1-9 go tab\n⌃⇧arrows go split · ⌘D split ⇆ · ⌘⇧D split ⇅ · ⌘W close'
 }
 
-autoload -Uz add-zsh-hook
+autoload -Uz add-zsh-hook add-zle-hook-widget
 add-zsh-hook precmd __rex_report_status
-add-zsh-hook precmd __rex_print_hints
+add-zle-hook-widget line-init __rex_show_hints

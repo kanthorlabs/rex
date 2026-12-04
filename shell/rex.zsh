@@ -1,0 +1,23 @@
+[[ -n "$REX_BLOCK" ]] || return 0
+
+typeset -g __rex_last_label=""
+
+__rex_report_status() {
+  local git_info label aws_profile="${AWS_PROFILE:-$AWS_DEFAULT_PROFILE}"
+  local -a segments
+  git_info=("${(@f)$(git rev-parse --path-format=absolute --git-common-dir --abbrev-ref HEAD 2>/dev/null)}")
+  if (( ${#git_info} == 2 )); then
+    segments+=("${git_info[1]:h:t}:${git_info[2]}")
+  fi
+  if [[ -n "$aws_profile" ]]; then
+    segments+=("aws:$aws_profile")
+  fi
+  label="${(j: · :)segments}"
+  label="${label:-shell}"
+  [[ "$label" == "$__rex_last_label" ]] && return
+  __rex_last_label="$label"
+  rex block rename "$REX_BLOCK" "$label" >/dev/null 2>&1 &!
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd __rex_report_status

@@ -20,14 +20,18 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    rex config reload
    ```
 6. Make sure that `rex keymap` lists the bindings from `init.lua`.
+7. Add this line to `~/.zshrc` to show the git repo, branch, and AWS profile in the pane label:
+   ```sh
+   source "$HOME/.config/rex/shell/rex.zsh"
+   ```
+   The hook runs only inside Rex. Outside Rex, `REX_BLOCK` is not set and the hook does nothing.
 
 ## App settings
 
-Rex keeps appearance settings in the app, not in `init.lua`. Set them by hand in Rex › Settings:
+Rex keeps appearance settings in the app, not in `init.lua`. Use the theme that Rex ships. Set these values by hand in Rex › Settings:
 
 | Setting | Value |
 | --- | --- |
-| Themes › Import Theme | A Tokyo Night theme file (Ghostty or iTerm format) |
 | Interface › Override Window Appearance › Window transparency | 95% |
 | Interface › Override Window Appearance › Background blur | 30 |
 
@@ -59,6 +63,19 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 | Split pane side by side (left / right) | `Cmd+D` |
 | Split pane stacked (top / bottom) | `Cmd+Shift+D` |
 | Close current pane | `Cmd+W` |
+
+## Pane label
+
+`shell/rex.zsh` sets the pane label at each prompt with `rex block rename`:
+
+| Location | Label |
+| --- | --- |
+| Git repo with an AWS profile | `repo:branch · aws:profile` |
+| Git repo without an AWS profile | `repo:branch` |
+| AWS profile only | `aws:profile` |
+| Neither | `shell` |
+
+The AWS profile comes from `AWS_PROFILE`, else from `AWS_DEFAULT_PROFILE`. The hook calls `rex` only when the label changes, and runs it in the background.
 
 ## Change the config
 

@@ -22,3 +22,22 @@ rex.bind("ctrl+shift+down", "pane.focus.down")
 rex.bind("cmd+d", "pane.split.right")
 rex.bind("shift+cmd+d", "pane.split.down")
 rex.bind("cmd+w", "pane.close")
+
+local session_dirs = {
+  notes = os.getenv("HOME") .. "/Documents/notes",
+  dotfiles = os.getenv("HOME") .. "/Projects/dotfiles",
+}
+
+rex.bind("cmd+t", function()
+  local dir = session_dirs[rex.session.view{}.label]
+  if not dir then
+    return false
+  end
+  rex.session.new_window{
+    layout = rex.layout.block{
+      flavor = "com.superlogical.terminal.shell",
+      options = { cwd = dir },
+    },
+  }
+  return true
+end)

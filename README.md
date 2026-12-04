@@ -20,7 +20,7 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    rex config reload
    ```
 6. Make sure that `rex keymap` lists the bindings from `init.lua`.
-7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, and the shortcut hints below the prompt:
+7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, show the shortcut hints below the prompt, and create the startup sessions:
    ```sh
    source "$HOME/.config/rex/shell/rex.zsh"
    ```
@@ -65,6 +65,7 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 | Split pane stacked (top / bottom) | `Cmd+Shift+D` |
 | Go to tab N | `Cmd+1` to `Cmd+9` (Rex default) |
 | Close current pane | `Cmd+W` |
+| New tab (in a startup session, it opens in the session directory) | `Cmd+T` |
 
 `shell/rex.zsh` shows these shortcuts below the prompt in a Rex pane. It uses `zle -M`, so the hints do not stay in the scrollback and do not trigger the Powerlevel10k instant prompt warning.
 
@@ -90,3 +91,16 @@ The email is the value of `git config user.email`, the email for the next commit
 Rex runs Lua 5.1. Write bytes with decimal escapes, for example `"\27b"` for `ESC b`. Lua 5.1 does not support `\x` escapes.
 
 The `rex` CLI loads `init.lua` on the server machine. Rex does not watch the file, so reload after each change.
+
+## Startup sessions
+
+When a Rex pane starts, `shell/rex.zsh` creates each session in this table that does not exist yet:
+
+| Session | Directory |
+| --- | --- |
+| `notes` | `~/Documents/notes` |
+| `dotfiles` | `~/Projects/dotfiles` |
+
+In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane. `init.lua` keeps the same list in `session_dirs`.
+
+To change the list, edit `__rex_startup_sessions` in `shell/rex.zsh` and `session_dirs` in `init.lua`.

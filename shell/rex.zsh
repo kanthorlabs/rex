@@ -21,5 +21,11 @@ __rex_report_status() {
   rex block rename "$REX_BLOCK" "$label" >/dev/null 2>&1 &!
 }
 
+__rex_print_hints() {
+  print -P "%F{242}⌥←→ word · ⌘←→ line · ⌘⇧←→ move tab · ⌘1-9 go tab%f"
+  print -P "%F{242}⌃⇧arrows go split · ⌘D split ⇆ · ⌘⇧D split ⇅ · ⌘W close%f"
+}
+
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd __rex_report_status
+add-zsh-hook precmd __rex_print_hints

@@ -20,7 +20,7 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    rex config reload
    ```
 6. Make sure that `rex keymap` lists the bindings from `init.lua`.
-7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label:
+7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, and the shortcut hints above the prompt:
    ```sh
    source "$HOME/.config/rex/shell/rex.zsh"
    ```
@@ -63,7 +63,10 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 | Go to split on the left / right / above / below | `Ctrl+Shift+Arrow` |
 | Split pane side by side (left / right) | `Cmd+D` |
 | Split pane stacked (top / bottom) | `Cmd+Shift+D` |
+| Go to tab N | `Cmd+1` to `Cmd+9` (Rex default) |
 | Close current pane | `Cmd+W` |
+
+`shell/rex.zsh` prints these shortcuts in dim text above each prompt in a Rex pane.
 
 ## Pane label
 

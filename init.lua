@@ -28,16 +28,23 @@ local session_dirs = {
   dotfiles = os.getenv("HOME") .. "/Projects/dotfiles",
 }
 
-rex.bind("cmd+t", function()
-  local dir = session_dirs[rex.session.view{}.label]
-  if not dir then
-    return false
-  end
-  rex.session.new_window{
-    layout = rex.layout.block{
-      flavor = "com.superlogical.terminal.shell",
-      options = { cwd = dir },
-    },
-  }
-  return true
-end)
+rex.action{
+  name = "new_tab",
+  title = "New Tab",
+  run = function(ctx)
+    local dir = session_dirs[rex.session.view{}.label]
+    if not dir then
+      rex.client.queue("client.tab.new")
+      return
+    end
+    local created = rex.session.new_window{
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        options = { cwd = dir },
+      },
+    }
+    rex.client.queue("session.select", { session_id = ctx.session_id, window_id = created.window_id })
+  end,
+}
+
+rex.bind("cmd+t", "new_tab")

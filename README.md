@@ -1,0 +1,71 @@
+# Rex Configuration
+
+Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the terminal and multiplexer from Superlogical.
+
+## Setup
+
+1. Install Rex for Mac (https://www.superlogical.com/rex/docs).
+2. If `~/.config/rex` exists, move it away first.
+3. Clone the repo into `~/.config/rex`:
+   ```sh
+   git clone git@github.com:kanthorlabs/rex.git ~/.config/rex
+   ```
+   If `XDG_CONFIG_HOME` is set, clone into `$XDG_CONFIG_HOME/rex` instead.
+4. Validate the config:
+   ```sh
+   rex config check
+   ```
+5. Apply the config:
+   ```sh
+   rex config reload
+   ```
+6. Make sure that `rex keymap` lists the bindings from `init.lua`.
+
+## App settings
+
+Rex keeps appearance settings in the app, not in `init.lua`. Set them by hand in Rex › Settings:
+
+| Setting | Value |
+| --- | --- |
+| Themes › Import Theme | A Tokyo Night theme file (Ghostty or iTerm format) |
+| Interface › Override Window Appearance › Window transparency | 95% |
+| Interface › Override Window Appearance › Background blur | 30 |
+
+## Agent skill
+
+The skill lets Claude Code, Codex, OpenCode and Pi control Rex with the `rex` CLI.
+
+1. Install the skill for every agent on the machine:
+   ```sh
+   rex skill setup
+   ```
+2. Make sure that the skill and the hook show `current`:
+   ```sh
+   rex skill status
+   ```
+3. Start a new agent session inside a Rex pane.
+
+Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the skill and the hooks, run `rex skill remove`.
+
+## Shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Move cursor one word left / right | `Opt+Left` / `Opt+Right` |
+| Move cursor to line start / end | `Cmd+Left` / `Cmd+Right` |
+| Insert a newline without submit | `Shift+Enter` |
+| Move tab left / right | `Cmd+Shift+Left` / `Cmd+Shift+Right` |
+| Go to split on the left / right / above / below | `Ctrl+Shift+Arrow` |
+| Split pane side by side (left / right) | `Cmd+D` |
+| Split pane stacked (top / bottom) | `Cmd+Shift+D` |
+| Close current pane | `Cmd+W` |
+
+## Change the config
+
+1. Edit `init.lua`.
+2. Run `rex config check`.
+3. Run `rex config reload`.
+
+Rex runs Lua 5.1. Write bytes with decimal escapes, for example `"\27b"` for `ESC b`. Lua 5.1 does not support `\x` escapes.
+
+The `rex` CLI loads `init.lua` on the server machine. Rex does not watch the file, so reload after each change.

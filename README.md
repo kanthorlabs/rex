@@ -34,6 +34,7 @@ Rex keeps appearance settings in the app, not in `init.lua`. Use the theme that 
 | --- | --- |
 | Interface › Override Window Appearance › Window transparency | 95% |
 | Interface › Override Window Appearance › Background blur | 30 |
+| Terminal › Selection › Copy on selection | On |
 
 ## Agent skill
 

@@ -20,7 +20,7 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    rex config reload
    ```
 6. Make sure that `rex keymap` lists the bindings from `init.lua`.
-7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, show the shortcut hints below the prompt, and create the startup sessions:
+7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, and the shortcut hints below the prompt:
    ```sh
    source "$HOME/.config/rex/shell/rex.zsh"
    ```
@@ -65,7 +65,7 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 | Split pane stacked (top / bottom) | `Cmd+Shift+D` |
 | Go to tab N | `Cmd+1` to `Cmd+9` (Rex default) |
 | Close current pane | `Cmd+W` |
-| New tab (in a startup session, it opens in the session directory) | `Cmd+T` |
+| New tab (in a pinned session, it opens in the session directory) | `Cmd+T` |
 
 `shell/rex.zsh` shows these shortcuts below the prompt in a Rex pane. It uses `zle -M`, so the hints do not stay in the scrollback and do not trigger the Powerlevel10k instant prompt warning.
 
@@ -92,15 +92,31 @@ Rex runs Lua 5.1. Write bytes with decimal escapes, for example `"\27b"` for `ES
 
 The `rex` CLI loads `init.lua` on the server machine. Rex does not watch the file, so reload after each change.
 
-## Startup sessions
+## Pinned sessions
 
-When a Rex pane starts, `shell/rex.zsh` creates each session in this table that does not exist yet:
+These sessions always exist on the Rex server, also when they have no tabs:
 
 | Session | Directory |
 | --- | --- |
 | `notes` | `~/Documents/notes` |
 | `dotfiles` | `~/Projects/dotfiles` |
 
-In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane. `init.lua` keeps the same list in `session_dirs`.
+`bin/rex-keep-sessions` creates a missing session without tabs. It checks when the server starts and after each `session_destroyed` event. It does not start the server. A `launchd` agent keeps the script running.
 
-To change the list, edit `__rex_startup_sessions` in `shell/rex.zsh` and `session_dirs` in `init.lua`.
+Install the agent:
+
+```sh
+cp ~/.config/rex/launchd/com.kanthorlabs.rex-keep-sessions.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.kanthorlabs.rex-keep-sessions.plist
+```
+
+Remove the agent:
+
+```sh
+launchctl bootout gui/$(id -u)/com.kanthorlabs.rex-keep-sessions
+rm ~/Library/LaunchAgents/com.kanthorlabs.rex-keep-sessions.plist
+```
+
+In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane.
+
+To change the list, edit `sessions` in `bin/rex-keep-sessions` and `session_dirs` in `init.lua`. After a change to the script, run `launchctl kickstart -k gui/$(id -u)/com.kanthorlabs.rex-keep-sessions`.

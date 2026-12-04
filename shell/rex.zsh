@@ -25,23 +25,6 @@ __rex_show_hints() {
   zle -M $'⌥←→ word · ⌘←→ line · ⌘⇧←→ move tab · ⌘1-9 go tab\n⌃⇧arrows go split · ⌘D split ⇆ · ⌘⇧D split ⇅ · ⌘W close'
 }
 
-typeset -gA __rex_startup_sessions=(
-  notes "$HOME/Documents/notes"
-  dotfiles "$HOME/Projects/dotfiles"
-)
-
-__rex_ensure_sessions() {
-  local -a existing
-  local label
-  existing=("${(@f)$(rex ls --json 2>/dev/null | jq -r '.sessions[].label')}")
-  for label in "${(@k)__rex_startup_sessions}"; do
-    (( ${existing[(Ie)$label]} )) && continue
-    rex new "$label" -c "$__rex_startup_sessions[$label]" >/dev/null 2>&1
-  done
-}
-
-__rex_ensure_sessions &!
-
 autoload -Uz add-zsh-hook add-zle-hook-widget
 add-zsh-hook precmd __rex_report_status
 add-zle-hook-widget line-init __rex_show_hints

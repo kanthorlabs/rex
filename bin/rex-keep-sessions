@@ -1,0 +1,26 @@
+#!/bin/zsh
+
+typeset -A sessions=(
+  notes "$HOME/Documents/notes"
+  dotfiles "$HOME/Projects/dotfiles"
+)
+
+ensure_sessions() {
+  setopt localoptions pipefail
+  local -a existing
+  local label
+  existing=("${(@f)$(rex --autostart=false ls --json | jq -r '.sessions[].label')}") || return 1
+  for label in "${(@k)sessions}"; do
+    (( ${existing[(Ie)$label]} )) && continue
+    rex --autostart=false api call session.create "$(jq -nc --arg label "$label" '{label: $label}')" >/dev/null
+  done
+}
+
+while true; do
+  if ensure_sessions; then
+    rex --autostart=false events --json | while read -r event; do
+      [[ "$(jq -r .type <<<"$event")" == session_destroyed ]] && ensure_sessions
+    done
+  fi
+  sleep 5
+done

@@ -94,14 +94,14 @@ The `rex` CLI loads `init.lua` on the server machine. Rex does not watch the fil
 
 ## Pinned sessions
 
-These sessions always exist on the Rex server, also when they have no tabs:
+These sessions always exist on the Rex server:
 
 | Session | Directory |
 | --- | --- |
 | `notes` | `~/Documents/notes` |
 | `dotfiles` | `~/Projects/dotfiles` |
 
-`bin/rex-keep-sessions` creates a missing session without tabs. It checks when the server starts and after each `session_destroyed` event. It does not start the server. A `launchd` agent keeps the script running.
+`bin/rex-keep-sessions` creates a missing session with one tab in the session directory. It checks when the server starts and after each `session_destroyed` event. It does not start the server. A `launchd` agent keeps the script running.
 
 Install the agent:
 

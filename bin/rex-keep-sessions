@@ -12,7 +12,8 @@ ensure_sessions() {
   existing=("${(@f)$(rex --autostart=false ls --json | jq -r '.sessions[].label')}") || return 1
   for label in "${(@k)sessions}"; do
     (( ${existing[(Ie)$label]} )) && continue
-    rex --autostart=false api call session.create "$(jq -nc --arg label "$label" '{label: $label}')" >/dev/null
+    rex --autostart=false api call session.create "$(jq -nc --arg label "$label" --arg cwd "$sessions[$label]" \
+      '{label: $label, initial_windows: [{layout: {block: {flavor: "com.superlogical.terminal.shell", options: {cwd: $cwd}}}}]}')" >/dev/null
   done
 }
 

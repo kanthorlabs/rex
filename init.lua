@@ -42,23 +42,47 @@ end
 
 local session_dirs = read_session_dirs()
 
+local function focused_pane_dir()
+  local process = rex.block.call("com.superlogical.terminal", "process", {})
+  return process and process.foreground and process.foreground.cwd
+end
+
+local function shell_in(dir)
+  return rex.layout.block{
+    flavor = "com.superlogical.terminal.shell",
+    options = { cwd = dir },
+  }
+end
+
 rex.action{
   name = "new_tab",
   title = "New Tab",
   run = function(ctx)
-    local dir = session_dirs[rex.session.view{}.label]
+    local dir = session_dirs[rex.session.view{}.label] or focused_pane_dir()
     if not dir then
       rex.client.queue("client.tab.new")
       return
     end
-    local created = rex.session.new_window{
-      layout = rex.layout.block{
-        flavor = "com.superlogical.terminal.shell",
-        options = { cwd = dir },
-      },
-    }
+    local created, err = rex.session.new_window{ layout = shell_in(dir) }
+    if err ~= nil then error(err, 0) end
     rex.client.queue("session.select", { session_id = ctx.session_id, window_id = created.window_id })
   end,
 }
 
+rex.action{
+  name = "new_session",
+  title = "New Session",
+  run = function()
+    local dir = focused_pane_dir()
+    if not dir then
+      rex.client.queue("session.new")
+      return
+    end
+    local created, err = rex.call("session.create", { initial_windows = { { layout = shell_in(dir) } } })
+    if err ~= nil then error(err, 0) end
+    rex.client.queue("session.select", { session_id = created.session_id })
+  end,
+}
+
 rex.bind("cmd+t", "new_tab")
+rex.bind("cmd+n", "new_session")

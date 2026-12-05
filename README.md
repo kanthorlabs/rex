@@ -65,7 +65,8 @@ Rex follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` if they are set. To remove the 
 | Split pane stacked (top / bottom) | `Cmd+Shift+D` |
 | Go to tab N | `Cmd+1` to `Cmd+9` (Rex default) |
 | Close current pane | `Cmd+W` |
-| New tab (in a pinned session, it opens in the session directory) | `Cmd+T` |
+| New tab (in a pinned session, it opens in the session directory, else in the directory of the current pane) | `Cmd+T` |
+| New session in the directory of the current pane | `Cmd+N` |
 
 `shell/rex.zsh` shows these shortcuts below the prompt in a Rex pane. It uses `zle -M`, so the hints do not stay in the scrollback and do not trigger the Powerlevel10k instant prompt warning.
 
@@ -112,6 +113,6 @@ launchctl bootout gui/$(id -u)/com.kanthorlabs.rex-keep-sessions
 rm ~/Library/LaunchAgents/com.kanthorlabs.rex-keep-sessions.plist
 ```
 
-In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane.
+In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane. In other sessions, `Cmd+T` opens the new tab in the directory of the current pane.
 
 To change the list, edit `sessions.conf`, then run `bin/rex-setup`.

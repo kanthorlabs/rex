@@ -1,0 +1,6 @@
+# One pinned session per line: <label> <directory>
+# A leading ~/ expands to the home directory.
+# Lines that start with # and empty lines are ignored.
+#
+# notes ~/Documents/notes
+# dotfiles ~/Projects/dotfiles

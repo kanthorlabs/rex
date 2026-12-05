@@ -23,10 +23,24 @@ rex.bind("cmd+d", "pane.split.right")
 rex.bind("shift+cmd+d", "pane.split.down")
 rex.bind("cmd+w", "pane.close")
 
-local session_dirs = {
-  notes = os.getenv("HOME") .. "/Documents/notes",
-  dotfiles = os.getenv("HOME") .. "/Projects/dotfiles",
-}
+local function read_session_dirs()
+  local dirs = {}
+  local config_dir = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$")
+  local file = io.open(config_dir .. "/sessions.conf", "r")
+  if not file then
+    return dirs
+  end
+  for line in file:lines() do
+    local label, dir = line:match("^%s*([^#%s]%S*)%s+(.-)%s*$")
+    if label then
+      dirs[label] = dir:gsub("^~/", os.getenv("HOME") .. "/")
+    end
+  end
+  file:close()
+  return dirs
+end
+
+local session_dirs = read_session_dirs()
 
 rex.action{
   name = "new_tab",

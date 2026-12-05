@@ -1,0 +1,39 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+config_dir="${0:A:h:h}"
+agent_label="com.kanthorlabs.rex-keep-sessions"
+agent_source="$config_dir/launchd/$agent_label.plist"
+agent_target="$HOME/Library/LaunchAgents/$agent_label.plist"
+agent_service="gui/$(id -u)/$agent_label"
+zshrc="${ZDOTDIR:-$HOME}/.zshrc"
+source_line='[ ! -r "$HOME/.config/rex/shell/rex.zsh" ] || source "$HOME/.config/rex/shell/rex.zsh"'
+
+if [[ ! -e "$config_dir/sessions.conf" ]]; then
+  cp "$config_dir/sessions.conf.example" "$config_dir/sessions.conf"
+  print "created $config_dir/sessions.conf"
+fi
+
+if ! grep -qs 'rex/shell/rex.zsh' "$zshrc"; then
+  print -r -- "$source_line" >>"$zshrc"
+  print "added the rex shell hook to $zshrc"
+fi
+
+mkdir -p "${agent_target:h}"
+if ! cmp -s "$agent_source" "$agent_target"; then
+  launchctl bootout "$agent_service" 2>/dev/null || true
+  cp "$agent_source" "$agent_target"
+  print "installed $agent_target"
+fi
+if ! launchctl print "$agent_service" >/dev/null 2>&1; then
+  launchctl bootstrap "gui/$(id -u)" "$agent_target"
+fi
+launchctl kickstart -k "$agent_service"
+
+if ! check_output="$(rex config check 2>&1)"; then
+  print -r -- "$check_output" >&2
+  exit 1
+fi
+rex config reload
+print "rex is set up"

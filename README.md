@@ -11,20 +11,20 @@ Configuration for [Rex](https://www.superlogical.com/rex/docs/what-is-rex), the 
    git clone git@github.com:kanthorlabs/rex.git ~/.config/rex
    ```
    If `XDG_CONFIG_HOME` is set, clone into `$XDG_CONFIG_HOME/rex` instead.
-4. Validate the config:
+4. Run the setup command:
    ```sh
-   rex config check
+   ~/.config/rex/bin/rex-setup
    ```
-5. Apply the config:
-   ```sh
-   rex config reload
-   ```
-6. Make sure that `rex keymap` lists the bindings from `init.lua`.
-7. Add this line to `~/.zshrc` to show the git repo, branch, commit email, and AWS profile in the pane label, and the shortcut hints below the prompt:
-   ```sh
-   source "$HOME/.config/rex/shell/rex.zsh"
-   ```
-   The hook runs only inside Rex. Outside Rex, `REX_BLOCK` is not set and the hook does nothing.
+5. Make sure that `rex keymap` lists the bindings from `init.lua`.
+
+`bin/rex-setup` does these steps. Each step changes nothing if it is already done, so you can run the command again at any time:
+
+- If `sessions.conf` does not exist, it copies `sessions.conf.example` to `sessions.conf`.
+- If `~/.zshrc` does not source `shell/rex.zsh`, it adds the line.
+- It installs and restarts the `launchd` agent for the pinned sessions.
+- It runs `rex config check`, then `rex config reload`.
+
+The shell hook shows the git repo, branch, commit email, and AWS profile in the pane label, and the shortcut hints below the prompt. The hook runs only inside Rex. Outside Rex, `REX_BLOCK` is not set and the hook does nothing.
 
 ## App settings
 
@@ -94,21 +94,16 @@ The `rex` CLI loads `init.lua` on the server machine. Rex does not watch the fil
 
 ## Pinned sessions
 
-These sessions always exist on the Rex server:
+The sessions in `sessions.conf` always exist on the Rex server. The file is local to each machine, and git ignores it. Write one session on each line, the label and then the directory:
 
-| Session | Directory |
-| --- | --- |
-| `notes` | `~/Documents/notes` |
-| `dotfiles` | `~/Projects/dotfiles` |
-
-`bin/rex-keep-sessions` creates a missing session with one tab in the session directory. It checks when the server starts and after each `session_destroyed` event. It does not start the server. A `launchd` agent keeps the script running.
-
-Install the agent:
-
-```sh
-cp ~/.config/rex/launchd/com.kanthorlabs.rex-keep-sessions.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.kanthorlabs.rex-keep-sessions.plist
+```text
+notes ~/Documents/notes
+dotfiles ~/Projects/dotfiles
 ```
+
+A leading `~/` expands to the home directory. Rex ignores empty lines and lines that start with `#`.
+
+`bin/rex-keep-sessions` creates a missing session with one tab in the session directory. It checks when the server starts and after each `session_destroyed` event. It does not start the server. A `launchd` agent keeps the script running. `bin/rex-setup` installs the agent.
 
 Remove the agent:
 
@@ -119,4 +114,4 @@ rm ~/Library/LaunchAgents/com.kanthorlabs.rex-keep-sessions.plist
 
 In these sessions, `Cmd+T` opens the new tab in the session directory, not in the directory of the current pane.
 
-To change the list, edit `sessions` in `bin/rex-keep-sessions` and `session_dirs` in `init.lua`. After a change to the script, run `launchctl kickstart -k gui/$(id -u)/com.kanthorlabs.rex-keep-sessions`.
+To change the list, edit `sessions.conf`, then run `bin/rex-setup`.

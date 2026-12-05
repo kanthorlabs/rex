@@ -1,14 +1,24 @@
 #!/bin/zsh
 
-typeset -A sessions=(
-  notes "$HOME/Documents/notes"
-  dotfiles "$HOME/Projects/dotfiles"
-)
+sessions_file="${0:A:h:h}/sessions.conf"
+
+read_sessions() {
+  local label dir
+  sessions=()
+  [[ -r "$sessions_file" ]] || return 0
+  while read -r label dir; do
+    [[ -z "$label" || "$label" == \#* || -z "$dir" ]] && continue
+    sessions[$label]="${dir/#\~\//$HOME/}"
+  done <"$sessions_file"
+}
 
 ensure_sessions() {
   setopt localoptions pipefail
   local -a existing
+  local -A sessions
   local label
+  read_sessions
+  (( ${#sessions} )) || return 0
   existing=("${(@f)$(rex --autostart=false ls --json | jq -r '.sessions[].label')}") || return 1
   for label in "${(@k)sessions}"; do
     (( ${existing[(Ie)$label]} )) && continue

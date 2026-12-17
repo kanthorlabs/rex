@@ -1,5 +1,7 @@
 [[ -n "$REX_BLOCK" ]] || return 0
 
+export PI_CLIPBOARD_OSC52=1
+
 typeset -g __rex_last_label=""
 
 __rex_report_status() {
